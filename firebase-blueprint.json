@@ -1,0 +1,480 @@
+{
+  "entities": {
+    "PrivateUser": {
+      "title": "PrivateUser",
+      "description": "Owner-only private user account metadata and PII.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID matching document ID." },
+        "email": { "type": "string", "description": "User email address (isolated PII)." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp set via FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp set via FieldValue.serverTimestamp()." }
+      },
+      "required": ["userId", "email", "createdAt", "updatedAt"]
+    },
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Public social profile for a Turaburane member without PII.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "username": { "type": "string" },
+        "displayName": { "type": "string" },
+        "bio": { "type": "string" },
+        "website": { "type": "string" },
+        "avatarData": { "type": "string" },
+        "postsCount": { "type": "integer" },
+        "followersCount": { "type": "integer" },
+        "followingCount": { "type": "integer" },
+        "visibility": { "type": "string", "enum": ["public"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId", "username", "displayName", "bio", "website", "avatarData",
+        "postsCount", "followersCount", "followingCount", "visibility", "createdAt", "updatedAt"
+      ]
+    },
+    "FollowEdge": {
+      "title": "FollowEdge",
+      "description": "Follower/following relationship edge.",
+      "type": "object",
+      "properties": {
+        "followerId": { "type": "string" },
+        "targetUserId": { "type": "string" },
+        "visibility": { "type": "string", "enum": ["public"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["followerId", "targetUserId", "visibility", "createdAt"]
+    },
+    "SavedPost": {
+      "title": "SavedPost",
+      "description": "Owner-only bookmark referencing a post.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "postId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "postId", "createdAt"]
+    },
+    "NotificationItem": {
+      "title": "NotificationItem",
+      "description": "Activity alert delivered to a user.",
+      "type": "object",
+      "properties": {
+        "recipientId": { "type": "string" },
+        "actorId": { "type": "string" },
+        "actorUsername": { "type": "string" },
+        "actorAvatar": { "type": "string" },
+        "type": { "type": "string", "enum": ["like", "comment", "follow", "story_reply", "story_like", "share", "message", "reup"] },
+        "postId": { "type": "string" },
+        "message": { "type": "string" },
+        "seen": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["recipientId", "actorId", "actorUsername", "actorAvatar", "type", "postId", "message", "seen", "createdAt"]
+    },
+    "Post": {
+      "title": "Post",
+      "description": "Public photo post or vertical reel.",
+      "type": "object",
+      "properties": {
+        "authorId": { "type": "string" },
+        "authorUsername": { "type": "string" },
+        "authorAvatar": { "type": "string" },
+        "mediaData": { "type": "string" },
+        "mediaType": { "type": "string", "enum": ["photo", "video", "reel", "carousel"] },
+        "videoData": { "type": "string" },
+        "localVideoUri": { "type": "string" },
+        "videoDurationMs": { "type": "integer" },
+        "extraMedia": { "type": "array" },
+        "caption": { "type": "string" },
+        "location": { "type": "string" },
+        "category": { "type": "string" },
+        "audioTrack": { "type": "string" },
+        "filterName": { "type": "string" },
+        "musicVideoId": { "type": "string" },
+        "musicTitle": { "type": "string" },
+        "musicArtist": { "type": "string" },
+        "musicThumbnail": { "type": "string" },
+        "musicStartSec": { "type": "integer" },
+        "musicClipSec": { "type": "integer" },
+        "likesCount": { "type": "integer" },
+        "commentsCount": { "type": "integer" },
+        "reupsCount": { "type": "integer" },
+        "visibility": { "type": "string", "enum": ["public"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "authorId", "authorUsername", "authorAvatar", "mediaData", "mediaType",
+        "caption", "location", "category", "audioTrack", "filterName",
+        "likesCount", "commentsCount", "visibility", "createdAt", "updatedAt"
+      ]
+    },
+    "LikeEdge": {
+      "title": "LikeEdge",
+      "description": "A user's like on a post.",
+      "type": "object",
+      "properties": {
+        "postId": { "type": "string" },
+        "userId": { "type": "string" },
+        "visibility": { "type": "string", "enum": ["public"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["postId", "userId", "visibility", "createdAt"]
+    },
+    "Comment": {
+      "title": "Comment",
+      "description": "A public comment on a post.",
+      "type": "object",
+      "properties": {
+        "postId": { "type": "string" },
+        "authorId": { "type": "string" },
+        "authorUsername": { "type": "string" },
+        "authorAvatar": { "type": "string" },
+        "text": { "type": "string" },
+        "visibility": { "type": "string", "enum": ["public"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["postId", "authorId", "authorUsername", "authorAvatar", "text", "visibility", "createdAt"]
+    },
+    "Story": {
+      "title": "Story",
+      "description": "A 24-hour visual story (photo or video).",
+      "type": "object",
+      "properties": {
+        "authorId": { "type": "string" },
+        "authorUsername": { "type": "string" },
+        "authorAvatar": { "type": "string" },
+        "mediaData": { "type": "string" },
+        "mediaType": { "type": "string", "enum": ["photo", "video"] },
+        "videoData": { "type": "string" },
+        "localVideoUri": { "type": "string" },
+        "videoDurationMs": { "type": "integer" },
+        "caption": { "type": "string" },
+        "filterName": { "type": "string" },
+        "musicVideoId": { "type": "string" },
+        "musicTitle": { "type": "string" },
+        "musicArtist": { "type": "string" },
+        "musicThumbnail": { "type": "string" },
+        "musicStartSec": { "type": "integer" },
+        "musicClipSec": { "type": "integer" },
+        "visibility": { "type": "string", "enum": ["public"] },
+        "expiresAtEpochMs": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "authorId", "authorUsername", "authorAvatar", "mediaData", "caption",
+        "filterName", "visibility", "expiresAtEpochMs", "createdAt"
+      ]
+    },
+    "UserNote": {
+      "title": "UserNote",
+      "description": "A 24-hour short status note shown in Direct Messages.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "username": { "type": "string" },
+        "avatarData": { "type": "string" },
+        "text": { "type": "string" },
+        "visibility": { "type": "string", "enum": ["public"] },
+        "expiresAtEpochMs": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "username", "avatarData", "text", "visibility", "expiresAtEpochMs", "createdAt", "updatedAt"]
+    },
+    "StoryHighlight": {
+      "title": "StoryHighlight",
+      "description": "A pinned story highlight circle on a user's profile.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "coverMediaData": { "type": "string" },
+        "storyMediaData": { "type": "string" },
+        "storyCaption": { "type": "string" },
+        "visibility": { "type": "string", "enum": ["public"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "title", "coverMediaData", "storyMediaData", "storyCaption", "visibility", "createdAt"]
+    },
+    "Conversation": {
+      "title": "Conversation",
+      "description": "Direct, self, or group message thread.",
+      "type": "object",
+      "properties": {
+        "conversationType": { "type": "string", "enum": ["dm", "self", "group"] },
+        "participantIds": { "type": "array" },
+        "userAId": { "type": "string" },
+        "userAName": { "type": "string" },
+        "userAAvatar": { "type": "string" },
+        "userBId": { "type": "string" },
+        "userBName": { "type": "string" },
+        "userBAvatar": { "type": "string" },
+        "groupName": { "type": "string" },
+        "groupAvatar": { "type": "string" },
+        "createdBy": { "type": "string" },
+        "adminIds": { "type": "array" },
+        "memberNames": { "type": "object" },
+        "memberAvatars": { "type": "object" },
+        "lastMessageText": { "type": "string" },
+        "lastMessageSenderId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "participantIds", "userAId", "userAName", "userAAvatar",
+        "userBId", "userBName", "userBAvatar",
+        "lastMessageText", "lastMessageSenderId", "createdAt", "updatedAt"
+      ]
+    },
+    "ChatMessage": {
+      "title": "ChatMessage",
+      "description": "A message inside a direct, self, or group conversation.",
+      "type": "object",
+      "properties": {
+        "conversationId": { "type": "string" },
+        "participantIds": { "type": "array" },
+        "senderId": { "type": "string" },
+        "senderName": { "type": "string" },
+        "senderAvatar": { "type": "string" },
+        "text": { "type": "string" },
+        "sharedPostId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["conversationId", "participantIds", "senderId", "text", "sharedPostId", "createdAt"]
+    },
+    "MurabureGroup": {
+      "title": "MurabureGroup",
+      "description": "Anonymous group chat gated by referral code and optional salted SHA-256 password hash.",
+      "type": "object",
+      "properties": {
+        "groupName": { "type": "string" },
+        "description": { "type": "string" },
+        "creatorId": { "type": "string" },
+        "referralCode": { "type": "string" },
+        "passwordProtected": { "type": "boolean" },
+        "passwordSalt": { "type": "string" },
+        "passwordHash": { "type": "string" },
+        "memberIds": { "type": "array" },
+        "memberAliases": { "type": "object" },
+        "memberColors": { "type": "object" },
+        "lastMessageText": { "type": "string" },
+        "lastMessageAlias": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "groupName", "creatorId", "referralCode", "passwordProtected",
+        "memberIds", "memberAliases", "memberColors", "createdAt", "updatedAt"
+      ]
+    },
+    "MurabureMessage": {
+      "title": "MurabureMessage",
+      "description": "An anonymous message inside a Murabure group showing only alias and badge color.",
+      "type": "object",
+      "properties": {
+        "groupId": { "type": "string" },
+        "senderId": { "type": "string" },
+        "senderAlias": { "type": "string" },
+        "senderColor": { "type": "integer" },
+        "text": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["groupId", "senderId", "senderAlias", "senderColor", "text", "createdAt"]
+    },
+    "MurabureCodeIndex": {
+      "title": "MurabureCodeIndex",
+      "description": "Lookup index mapping normalized referral code to Murabure group ID (get-only, list disabled).",
+      "type": "object",
+      "properties": {
+        "groupId": { "type": "string" },
+        "creatorId": { "type": "string" },
+        "passwordProtected": { "type": "boolean" },
+        "passwordSalt": { "type": "string" },
+        "passwordHash": { "type": "string" }
+      },
+      "required": ["groupId", "creatorId", "passwordProtected"]
+    },
+    "ReupEdge": {
+      "title": "ReupEdge",
+      "description": "Public repost (Re-up) edge on a post/reel and under the user profile.",
+      "type": "object",
+      "properties": {
+        "postId": { "type": "string" },
+        "userId": { "type": "string" },
+        "visibility": { "type": "string", "enum": ["public"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["postId", "userId", "visibility", "createdAt"]
+    },
+    "ReelPlaylist": {
+      "title": "ReelPlaylist",
+      "description": "YouTube-style playlist of reels displayed on a user's profile.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "reelIds": { "type": "array" },
+        "coverMediaData": { "type": "string" },
+        "visibility": { "type": "string", "enum": ["public"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "title", "description", "reelIds", "coverMediaData", "visibility", "createdAt", "updatedAt"]
+    },
+    "WatchedHistoryItem": {
+      "title": "WatchedHistoryItem",
+      "description": "Owner-only watched history for reels and video posts.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "postId": { "type": "string" },
+        "mediaType": { "type": "string", "enum": ["reel", "video"] },
+        "watchedAtMs": { "type": "integer" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "postId", "mediaType", "watchedAtMs", "updatedAt"]
+    },
+    "LikedPostEntry": {
+      "title": "LikedPostEntry",
+      "description": "Owner-only index of posts/reels liked by the user.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "postId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "postId", "createdAt"]
+    },
+    "MyCommentEntry": {
+      "title": "MyCommentEntry",
+      "description": "Owner-only index of comments posted by the user.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "postId": { "type": "string" },
+        "commentId": { "type": "string" },
+        "text": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "postId", "commentId", "text", "createdAt"]
+    },
+    "ActiveSession": {
+      "title": "ActiveSession",
+      "description": "Owner-only device session metadata shown in Password and security.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "sessionId": { "type": "string" },
+        "deviceName": { "type": "string" },
+        "osVersion": { "type": "string" },
+        "lastActiveAtMs": { "type": "integer" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "sessionId", "deviceName", "osVersion", "lastActiveAtMs", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/PrivateUser" },
+      "description": "Owner-only private user account metadata."
+    },
+    "/userProfiles/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Public social profiles for discovery and display."
+    },
+    "/userProfiles/{userId}/followers/{followerId}": {
+      "schema": { "$ref": "#/entities/FollowEdge" },
+      "description": "Followers of a user."
+    },
+    "/userProfiles/{userId}/following/{targetId}": {
+      "schema": { "$ref": "#/entities/FollowEdge" },
+      "description": "Accounts followed by a user."
+    },
+    "/userProfiles/{userId}/savedPosts/{postId}": {
+      "schema": { "$ref": "#/entities/SavedPost" },
+      "description": "Owner-only saved/bookmarked posts."
+    },
+    "/userProfiles/{userId}/highlights/{highlightId}": {
+      "schema": { "$ref": "#/entities/StoryHighlight" },
+      "description": "Pinned story highlights on a user profile."
+    },
+    "/userProfiles/{userId}/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/NotificationItem" },
+      "description": "Activity notifications for a user."
+    },
+    "/userProfiles/{userId}/reups/{postId}": {
+      "schema": { "$ref": "#/entities/ReupEdge" },
+      "description": "Public Re-ups index for profile and activity."
+    },
+    "/userProfiles/{userId}/playlists/{playlistId}": {
+      "schema": { "$ref": "#/entities/ReelPlaylist" },
+      "description": "Public Reels playlists on a user profile."
+    },
+    "/userProfiles/{userId}/watchedHistory/{postId}": {
+      "schema": { "$ref": "#/entities/WatchedHistoryItem" },
+      "description": "Owner-only watched history for reels and video posts."
+    },
+    "/userProfiles/{userId}/likedPosts/{postId}": {
+      "schema": { "$ref": "#/entities/LikedPostEntry" },
+      "description": "Owner-only liked posts index for Your Activity."
+    },
+    "/userProfiles/{userId}/myComments/{commentId}": {
+      "schema": { "$ref": "#/entities/MyCommentEntry" },
+      "description": "Owner-only comment history index for Your Activity."
+    },
+    "/userProfiles/{userId}/sessions/{sessionId}": {
+      "schema": { "$ref": "#/entities/ActiveSession" },
+      "description": "Owner-only logged-in device sessions."
+    },
+    "/posts/{postId}": {
+      "schema": { "$ref": "#/entities/Post" },
+      "description": "Public photo, video, carousel posts and reels."
+    },
+    "/posts/{postId}/likes/{userId}": {
+      "schema": { "$ref": "#/entities/LikeEdge" },
+      "description": "Likes attached to a post."
+    },
+    "/posts/{postId}/reups/{userId}": {
+      "schema": { "$ref": "#/entities/ReupEdge" },
+      "description": "Re-ups attached to a post."
+    },
+    "/posts/{postId}/comments/{commentId}": {
+      "schema": { "$ref": "#/entities/Comment" },
+      "description": "Comments on a post."
+    },
+    "/stories/{storyId}": {
+      "schema": { "$ref": "#/entities/Story" },
+      "description": "24-hour active photo/video stories."
+    },
+    "/notes/{userId}": {
+      "schema": { "$ref": "#/entities/UserNote" },
+      "description": "24-hour status notes displayed in Direct Messages."
+    },
+    "/conversations/{conversationId}": {
+      "schema": { "$ref": "#/entities/Conversation" },
+      "description": "1-on-1, self, and group message threads."
+    },
+    "/conversations/{conversationId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/ChatMessage" },
+      "description": "Messages inside a direct, self, or group message thread."
+    },
+    "/murabureGroups/{groupId}": {
+      "schema": { "$ref": "#/entities/MurabureGroup" },
+      "description": "Anonymous Murabure group threads."
+    },
+    "/murabureGroups/{groupId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/MurabureMessage" },
+      "description": "Anonymous messages inside a Murabure group."
+    },
+    "/murabureCodes/{code}": {
+      "schema": { "$ref": "#/entities/MurabureCodeIndex" },
+      "description": "Exact-lookup referral code index for Murabure groups."
+    }
+  }
+}

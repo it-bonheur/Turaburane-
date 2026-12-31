@@ -1,0 +1,6 @@
+{
+  "name": "Turaburane",
+  "description": "A social photo and video sharing app featuring feeds, stories, explore discovery, reels, direct messages, and profiles.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
